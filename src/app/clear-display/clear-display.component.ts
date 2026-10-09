@@ -3,6 +3,7 @@ import { Component, Input, Inject} from '@angular/core';
 import { ClearDataService } from '../services/clear-data.service';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { NotXmlError } from '../services/clear-data.service';
 
 type ClearTermConfig = {
   short_text?: string;
@@ -209,8 +210,18 @@ export class ClearDisplayComponent {
       this.moduleParameters.local_instance
     ).pipe(
       catchError((error: any) => {
-        console.error('Error fetching data from CLEAR API:', error);
-        return of(null);
+        if (error instanceof NotXmlError && this.moduleParameters.local_instance) {
+          // Fall back to CLEAR central instance
+          return this.clearDataService.fetchOurData(
+            clearBaseUrl,
+            clearResourceName,
+            clearInstanceName
+          );
+        }
+        else {
+          console.error('Error fetching data from CLEAR API:', error);
+          return of(null);
+        }
       })
     );
   }
@@ -224,12 +235,12 @@ export class ClearDisplayComponent {
     }
 
     let publicNote = this.getPublicNote();
-    console.log('Public note from host component:', publicNote);
+    // console.log('Public note from host component:', publicNote);
 
     if (publicNote) {
       this.clearData$ = this.getOurData(publicNote);
     } else {
-      console.log('No public note found in host component');
+      // console.log('No public note found in host component');
     }   
   }
 

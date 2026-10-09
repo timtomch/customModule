@@ -3,6 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
+export class NotXmlError extends Error {
+  constructor(message: string = 'CLEAR API response is not XML') {
+    super(message);
+    this.name = 'NotXmlError';
+  }
+}
 
 @Injectable({ providedIn: 'root' })
 export class ClearDataService {
@@ -99,10 +105,17 @@ export class ClearDataService {
     let publicUrl = baseUrl.replace('http://','https://') + '/' + instance + '/' + resourceName;
 
     console.log('Fetching CLEAR data with URL:', url);
-    return this.http.get(url, { responseType: 'text' }).pipe(
-      map((xmlResponse: string) => {
+    return this.http.get(url, { responseType: 'text', observe: 'response' }).pipe(
+      map((response) => {
+        const contentType = response.headers.get('Content-Type') ?? '';
+
+        if (!contentType.toLowerCase().includes('text/xml')) {
+          throw new NotXmlError();
+        }
+
         console.log('Received XML response from CLEAR API');
-        const parsedData = this.parseXmlToJson(xmlResponse);
+        const parsedData = this.parseXmlToJson(response.body ?? '');
+        // console.log('Parsed data from XML:', parsedData);
         return { data: parsedData, publicUrl };
       })
     );
