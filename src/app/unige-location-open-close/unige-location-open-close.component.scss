@@ -1,0 +1,19 @@
+/* Style pour les localisations ouvertes et fermées */
+.open-closed-img img {
+    float: left;
+    margin-right: 10px;
+}
+.unige-open-txt {
+    padding: 0.1em 0px 0px;
+    font-size: 1em;
+    color: green;
+    display: flex;
+    max-width: 400px;
+}
+.unige-closed-txt{
+    padding: 0.1em 0px 0px;
+    font-size: 1em;
+    color: red;
+    display: flex;
+    max-width: 400px;
+}
