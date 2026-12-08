@@ -1,19 +1,19 @@
 @if(this.displayLocationIcon) {
-    <div class="open-closed-container">
+    <div class="unige-open-closed-container">
     @if(this.displayCloseIcon) {
-        <div class="open-closed-img">
+        <div class="unige-open-closed-img">
 		<img src="assets/icons/closed_shelf_traced_icon.png" alt="">
 	</div>
 	<div class="unige-closed-txt">
-			Closed stacks
+			{{'unige.stacks_closed' | translate}}
 	</div>
     }
     @else {
-        <div class="open-closed-img">
+        <div class="unige-open-closed-img">
 		<img src="assets/icons/open_shelf_traced_icon.png" alt="">
 	</div>
 	<div class="unige-open-txt">
-			Open stacks
+			{{'unige.stacks_open' | translate}}
 	</div>
     }
     </div>

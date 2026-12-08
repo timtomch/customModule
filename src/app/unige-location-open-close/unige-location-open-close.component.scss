@@ -1,5 +1,12 @@
 /* Style pour les localisations ouvertes et fermées */
-.open-closed-img img {
+.unige-open-closed-container {
+    margin: -8px 0px;
+    padding-left: 15px;
+    font-size: 0.9em;
+    display: flex;
+    background-color: var(--lightBG);
+}
+.unige-open-closed-img img {
     float: left;
     margin-right: 10px;
 }
