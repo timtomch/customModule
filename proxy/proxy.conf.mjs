@@ -64,6 +64,24 @@ const proxyRules = [
     }
   },
   {
+  context: [
+    '/nde/custom/*/CENTRAL_CODE.txt'
+  ],
+  target: PROXY_TARGET,
+  secure: true,
+  changeOrigin: true,
+  logLevel: 'debug',
+  },
+  {
+    context: [
+      '/nde/custom/41SLSP_NETWORK-CENTRAL_PACKAGE/**'
+    ],
+    target: PROXY_TARGET,
+    secure: true,
+    changeOrigin: true,
+    logLevel: 'debug',
+  },
+  {
     context: [
       '/custom/*/assets',
       '/custom/*/assets/**',
