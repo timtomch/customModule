@@ -80,6 +80,13 @@
     const BG_SEL        = '.top-bar-background-image';
     const HEADING_SEL   = '.custom-search-bar-container h1';
 
+    // Migration in progress: logic is being moved to rnv-elphome.component.ts.
+    // Set to false to re-enable this legacy implementation if needed.
+    const ENABLE_LEGACY_HOMEPAGE_RUNTIME = false;
+    if (!ENABLE_LEGACY_HOMEPAGE_RUNTIME) {
+        return;
+    }
+
     let currentCode = null;
 
     function getBgEl()      { return document.querySelector(BG_SEL); }
