@@ -1,0 +1,7 @@
+.home-page-container {
+  margin-top: 25px !important;
+}
+
+.main-landing-page .menu-container .menu li a {
+  flex-direction: row !important;
+}

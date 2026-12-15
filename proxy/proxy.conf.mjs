@@ -9,6 +9,56 @@ import {deepMerge} from "./proxy-utils.mjs";
 
 const proxyRules = [
   {
+  context: [
+    '/nde/custom/*/CENTRAL_CODE.txt',
+    ],
+    target: PROXY_TARGET,
+    secure: true,
+    changeOrigin: true,
+    logLevel: 'debug',
+  },
+  {
+    context: [
+      '/nde/custom/41BCULAUSA_NETWORK-CENTRAL_PACKAGE/assets/js/custom.js'
+    ],
+    target: PROXY_TARGET,
+    secure: true,
+    changeOrigin: true,
+    logLevel: 'debug',
+    selfHandleResponse: true,
+    onProxyReq(proxyReq) {
+      proxyReq.setHeader('accept-encoding', 'identity');
+    },
+    onProxyRes(proxyRes, req, res) {
+      const chunks = [];
+      proxyRes.on('data', chunk => chunks.push(chunk));
+      proxyRes.on('end', () => {
+        if ((proxyRes.statusCode || 500) >= 400) {
+          res.statusCode = proxyRes.statusCode || 500;
+          res.end(Buffer.concat(chunks));
+          return;
+        }
+
+        const upstreamJs = Buffer.concat(chunks).toString('utf8');
+        const localScriptUrl = '/nde/custom/MOCKINST-MOCKVID/assets/js/custom.js';
+        const loader = `\n;(() => {\n  if (typeof document === 'undefined') return;\n  if (document.querySelector('script[src=\"${localScriptUrl}\"]')) return;\n  const s = document.createElement('script');\n  s.src = '${localScriptUrl}';\n  s.defer = true;\n  document.head.appendChild(s);\n})();\n`;
+        const out = `${upstreamJs}${loader}`;
+        res.statusCode = proxyRes.statusCode || 200;
+        res.setHeader('content-type', 'application/javascript; charset=utf-8');
+        res.end(out);
+      });
+    }
+  },
+  {
+    context: [
+      '/nde/custom/41BCULAUSA_NETWORK-CENTRAL_PACKAGE/**'
+    ],
+    target: PROXY_TARGET,
+    secure: true,
+    changeOrigin: true,
+    logLevel: 'debug',
+  },
+  {
     context: [
       '/custom/*/assets',
       '/custom/*/assets/**',

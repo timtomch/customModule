@@ -1,0 +1,30 @@
+/* ELP CUSTOM PACKAGE CONFIG */
+
+/* GENERAL CONFIG */
+/* Search bar size and background image */
+.custom-search-bar-container {
+        height: 70vh !important;
+}
+
+/* Thumbnais */
+nde-record-image .record-thumbnail {
+    width: 150px !important;
+}
+
+/* Brief records margin */
+nde-record-type .record-type,
+.brief-result-container {
+    margin-left: 78px;
+}
+
+/* TEST LOCATION TILE */
+nde-location .location-brief-properties-container {
+    flex-direction: column;
+    gap: 0 !important;
+}
+
+nde-location .location-brief-properties-container span[data-qa="location-sub-location"]::before {
+    content: "Rayon : ";
+    font-weight: 600;
+    font-style: italic;
+}
