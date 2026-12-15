@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit, NgZone, inject } from '@angular/core';
+import { Store } from '@ngrx/store';
 import { Subscription } from 'rxjs';
-import { startWith } from 'rxjs/operators';
+import { startWith, take } from 'rxjs/operators';
 import { AssetsPublicPathDirective } from '../services/assets-public-path.directive';
 
 @Component({
@@ -12,15 +13,14 @@ import { AssetsPublicPathDirective } from '../services/assets-public-path.direct
 })
 export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() hostComponent!: any;
+  private store = inject(Store);
   private readonly ngZone = inject(NgZone);
   private readyCheckSubscription: Subscription | null = null;
+  private languageSyncSubscription: Subscription | null = null;
   private currentCode: string | null = null;
+  private currentLang = 'fr';
   private readonly menuItemSelector = '[role^="menuitem"][data-qa]';
   private readonly clickListener = (event: Event) => this.onDocumentClick(event);
-  private readonly popStateListener = () => this.onSpaNavigation();
-  private restorePushState: (() => void) | null = null;
-  private restoreReplaceState: (() => void) | null = null;
-  private navigationTimeouts: number[] = [];
 
   private readonly DEFAULT_SCOPE = 'my_library';
   private readonly MY_LIBRARY_SCOPE = 'my_library';
@@ -36,7 +36,7 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     agl_aigl: 'aiglemol.jpg'
   };
 
-  private readonly HEADINGS_MAP: Record<string, Record<'fr' | 'de' | 'en', string>> = {
+  private readonly HEADINGS_MAP: Record<string, Record<string, string>> = {
     my_library: {
       fr: 'Médiathèque d’Aigle',
       de: 'Mediathek von Aigle',
@@ -54,19 +54,19 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   };
 
-  private readonly NETWORK_TITLE: Record<'fr' | 'de' | 'en', string> = {
+  private readonly NETWORK_TITLE: Record<string, string> = {
     fr: 'Bibliothèques scolaires et de lecture publique',
     de: 'Schul- und öffentliche Bibliotheken',
     en: 'School and public libraries'
   };
 
-  private readonly DESCRIPTION: Record<'fr' | 'de' | 'en', string> = {
+  private readonly DESCRIPTION: Record<string, string> = {
     fr: 'La Médiathèque d’Aigle est destinée au public scolaire ainsi qu’aux habitant·e·s d’Aigle et des environs. Organisée sur 2 sites, elle propose une collection de livres, de films et de magazines, pour enfants et adultes',
     de: 'Die Mediathek von Aigle richtet sich an das schulische Publikum sowie an die Einwohner von Aigle und Umgebung. Sie ist auf 2 Standorte verteilt und bietet eine Sammlung von Büchern, Filmen und Zeitschriften für Kinder und Erwachsene.',
     en: 'The Aigle Media Library is intended for school audiences as well as residents of Aigle and the surrounding area. Spread across 2 sites, it offers a collection of books, films, and magazines for children and adults.'
   };
 
-  private readonly LINK_LABEL: Record<'fr' | 'de' | 'en', string> = {
+  private readonly LINK_LABEL: Record<string, string> = {
     fr: 'En savoir plus',
     de: 'Mehr erfahren',
     en: 'Find out more'
@@ -87,22 +87,21 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     console.log('=== RnvELPHomeComponent Initialization ===');
     console.log('Host component:', this.hostComponent);
+    console.log('Store:', this.store);
   }
 
   ngAfterViewInit() {
-    this.setupScopeChangeTriggers();
+    this.setupLanguageSync();
+    this.setupScopeMenuTrigger();
     this.initWhenReady();
   }
 
   ngOnDestroy() {
     this.readyCheckSubscription?.unsubscribe();
+    this.languageSyncSubscription?.unsubscribe();
     this.readyCheckSubscription = null;
+    this.languageSyncSubscription = null;
     document.removeEventListener('click', this.clickListener, true);
-    window.removeEventListener('popstate', this.popStateListener);
-    this.restorePushState?.();
-    this.restoreReplaceState?.();
-    this.navigationTimeouts.forEach((id) => window.clearTimeout(id));
-    this.navigationTimeouts = [];
   }
 
   private initWhenReady() {
@@ -139,31 +138,22 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.apply(rawCode === this.MY_LIBRARY_SCOPE ? this.DEFAULT_SCOPE : rawCode);
   }
 
-  private setupScopeChangeTriggers() {
+  private setupScopeMenuTrigger() {
     document.addEventListener('click', this.clickListener, true);
-    window.addEventListener('popstate', this.popStateListener);
-    this.patchHistoryMethod('pushState');
-    this.patchHistoryMethod('replaceState');
   }
 
-  private patchHistoryMethod(method: 'pushState' | 'replaceState') {
-    const original = history[method];
-    const self = this;
-    history[method] = function (...args: Parameters<typeof original>): ReturnType<typeof original> {
-      const result = original.apply(this, args);
-      self.onSpaNavigation();
-      return result;
-    };
+  private setupLanguageSync() {
+    this.currentLang = this.readCurrentLangFromHost();
+    this.languageSyncSubscription = this.store.subscribe(() => {
+      const nextLang = this.readCurrentLangFromHost();
+      if (nextLang === this.currentLang) {
+        return;
+      }
 
-    const restore = () => {
-      history[method] = original;
-    };
-
-    if (method === 'pushState') {
-      this.restorePushState = restore;
-    } else {
-      this.restoreReplaceState = restore;
-    }
+      this.currentLang = nextLang;
+      const codeToApply = this.currentCode || this.DEFAULT_SCOPE;
+      this.handle(codeToApply);
+    });
   }
 
   private onDocumentClick(event: Event) {
@@ -178,11 +168,11 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    window.setTimeout(() => {
+    this.runAfterNextStable(() => {
       if (code) {
         this.handle(code);
       }
-    }, 50);
+    });
   }
 
   private isHandled(code: string | null): boolean {
@@ -195,20 +185,10 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       || Object.prototype.hasOwnProperty.call(this.MAP, code);
   }
 
-  private onSpaNavigation() {
-    this.navigationTimeouts.forEach((id) => window.clearTimeout(id));
-    this.navigationTimeouts = [];
-
-    [50, 200, 500, 1000].forEach((delay) => {
-      const timeoutId = window.setTimeout(() => {
-        if (!this.getBgEl() && !this.getHeadingEl()) {
-          return;
-        }
-        this.currentCode = null;
-        this.handle(this.DEFAULT_SCOPE);
-      }, delay);
-      this.navigationTimeouts.push(timeoutId);
-    });
+  private runAfterNextStable(callback: () => void) {
+    this.ngZone.onStable
+      .pipe(startWith(null), take(1))
+      .subscribe(callback);
   }
 
   private apply(code: string) {
@@ -265,25 +245,14 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  private detectLang(): 'fr' | 'de' | 'en' {
-    let lang = (document.documentElement.lang || '').slice(0, 2).toLowerCase();
-    if (!lang) {
-      try {
-        lang = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2).toLowerCase();
-      } catch {
-        return 'fr';
-      }
-    }
-
-    if (lang === 'de' || lang === 'en') {
-      return lang;
-    }
-    return 'fr';
+  private readCurrentLangFromHost(): string {
+    const raw = this.hostComponent?.currLang?.();
+    return typeof raw === 'string' && raw ? raw : 'fr';
   }
 
   private titleFor(code: string): string {
     if (code === this.NETWORK_SCOPE) {
-      return this.NETWORK_TITLE[this.detectLang()] || this.NETWORK_TITLE.fr;
+      return this.NETWORK_TITLE[this.currentLang] || this.NETWORK_TITLE['fr'];
     }
 
     const heading = this.HEADINGS_MAP[code];
@@ -291,8 +260,8 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       return 'Recherche';
     }
 
-    const lang = this.detectLang();
-    return heading[lang] || heading.fr || 'Recherche';
+    const lang = this.currentLang;
+    return heading[lang] || heading['fr'] || 'Recherche';
   }
 
   private makeBetaBadge(): HTMLSpanElement {
@@ -332,8 +301,8 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    const lang = this.detectLang();
-    const text = this.DESCRIPTION[lang] || this.DESCRIPTION.fr;
+    const lang = this.currentLang;
+    const text = this.DESCRIPTION[lang] || this.DESCRIPTION['fr'];
 
     let wrapper = heading.parentElement.querySelector<HTMLElement>('#rnv-search-desc');
     if (text) {
@@ -365,7 +334,7 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       afterEl.parentElement?.insertBefore(button, afterEl.nextSibling);
     }
 
-    button.textContent = this.LINK_LABEL[lang] || this.LINK_LABEL.fr;
+    button.textContent = this.LINK_LABEL[lang] || this.LINK_LABEL['fr'];
   }
 
   private updateScopeLinks(code: string) {
