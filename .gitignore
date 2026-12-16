@@ -43,3 +43,4 @@ Thumbs.db
 
 # Asset images
 src/assets/images/images_source
+src/assets/js/elphome-config.json
