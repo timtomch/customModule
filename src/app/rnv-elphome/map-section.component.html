@@ -1,0 +1,55 @@
+<section id="rnv-section-carte" class="rnv-section" aria-labelledby="bib-titre">
+  <h2 id="bib-titre" class="rnv-title">{{ text.heading }}</h2>
+  <div class="bib-layout">
+    <div id="bib-content">
+      @if (loading) {
+        <p role="status">{{ text.loading }}</p>
+      } @else if (loadError) {
+        <p role="alert">{{ text.error }}</p>
+      } @else if (!mapId && !mapIds.length) {
+        <p role="alert">{{ text.unconfigured }}</p>
+      } @else if (missingIds.length) {
+        <p role="alert">{{ text.missing }} {{ missingIds.join(', ') }}</p>
+      }
+      <div class="bib-card">
+        @for (library of visibleLibraries; track library.id; let first = $first) {
+          @if (!first) { <hr class="bib-separator"> }
+          <div class="bib-entry">
+            <h3 class="bib-name">{{ library.title }}</h3>
+            <address class="bib-details">
+              <span class="bib-info-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>{{ library.address }}</span>
+              </span>
+              @for (phone of library.phones || []; track $index) {
+                @if (phone) {
+                <span class="bib-info-row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.46 2 2 0 0 1 3.6 2.24h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.06 6.06l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <span>{{ phone }}</span>
+                </span>
+                }
+              }
+              @for (email of library.emails || []; track $index) {
+                @if (email) {
+                <span class="bib-info-row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  <span><a [href]="'mailto:' + email" style="color:inherit">{{ email }}</a></span>
+                </span>
+                }
+              }
+            </address>
+            @if (library.link_website) {
+              <a [href]="library.link_website" target="_blank" rel="noopener" class="rnv-btn" [attr.aria-label]="text.website + ', ' + library.title + ' (' + text.newTab + ')'">
+                {{ text.website }}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    @if (safeMapUrl) {
+      <iframe id="bib-map-frame" class="bib-map" [src]="safeMapUrl" [title]="text.map" allowfullscreen loading="lazy"></iframe>
+    }
+  </div>
+</section>

@@ -1,8 +1,9 @@
-import { AfterViewInit, Component, Input, OnDestroy, OnInit, NgZone, inject } from '@angular/core';
+import { AfterViewInit, ApplicationRef, Component, ComponentRef, createComponent, EnvironmentInjector, Input, OnDestroy, OnInit, NgZone, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import { filter, startWith, take } from 'rxjs/operators';
 import { AssetsPublicPathDirective } from '../services/assets-public-path.directive';
+import { MapSectionComponent } from './map-section.component';
 
 declare const __webpack_public_path__: string;
 
@@ -34,6 +35,12 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() hostComponent!: any;
   private store = inject(Store);
   private readonly ngZone = inject(NgZone);
+  private readonly appRef = inject(ApplicationRef);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+  private mapSection: ComponentRef<MapSectionComponent> | null = null;
+  private mapPlaceholder: HTMLElement | null = null;
+  private placeholderObserver: MutationObserver | null = null;
+  private mapUrl = '';
   private readyCheckSubscription: Subscription | null = null;
   private languageSyncSubscription: Subscription | null = null;
   private readonly configAbort = new AbortController();
@@ -45,12 +52,12 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly clickListener = (event: Event) => this.onDocumentClick(event);
 
   // TO-DO: move these strings to add-on config
+  private readonly MAP_API_URL = 'https://cockpit-api.renouvaud.ch/api/network-interactive-map/data';
   private readonly menuItemSelector = '[role^="menuitem"][data-qa]';
   private readonly MY_LIBRARY_SCOPE = 'my_library';
   private readonly NETWORK_SCOPE = 'LibraryCatalog';
   private readonly BG_SELECTOR = '.top-bar-background-image';
   private readonly HEADING_SELECTOR = '.custom-search-bar-container h1';
-  private readonly MAP_FRAME_SELECTOR = '#bib-map-frame';
   private readonly NETWORK_TITLE: Record<string, string> = {
     fr: 'Bibliothèques scolaires et de lecture publique',
     de: 'Schul- und öffentliche Bibliotheken',
@@ -78,6 +85,8 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.configAbort.abort();
+    this.placeholderObserver?.disconnect();
+    this.destroyMapSection();
     this.readyCheckSubscription?.unsubscribe();
     this.languageSyncSubscription?.unsubscribe();
     this.readyCheckSubscription = null;
@@ -108,6 +117,7 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.setupLanguageSync();
       this.setupScopeMenuTrigger();
       this.initWhenReady();
+      this.observeMapPlaceholder();
     } catch (error) {
       if (!this.configAbort.signal.aborted) {
         console.error('Unable to load ELP homepage configuration:', error);
@@ -206,6 +216,57 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe(callback);
   }
 
+  private observeMapPlaceholder(): void {
+    this.ngZone.runOutsideAngular(() => {
+      const mount = () => {
+        const placeholder = document.getElementById('rnv-section-carte-placeholder');
+        if (placeholder === this.mapPlaceholder) {
+          return;
+        }
+        this.ngZone.run(() => {
+          this.destroyMapSection();
+          if (placeholder) {
+            this.mapPlaceholder = placeholder;
+            this.mapSection = createComponent(MapSectionComponent, {
+              environmentInjector: this.environmentInjector,
+              hostElement: placeholder
+            });
+            this.appRef.attachView(this.mapSection.hostView);
+            this.updateMapSection();
+          }
+        });
+      };
+      this.placeholderObserver = new MutationObserver(mount);
+      this.placeholderObserver.observe(document.body, { childList: true, subtree: true });
+      mount();
+    });
+  }
+
+  private destroyMapSection(): void {
+    if (this.mapSection) {
+      this.appRef.detachView(this.mapSection.hostView);
+      this.mapSection.destroy();
+      this.mapSection = null;
+    }
+    this.mapPlaceholder = null;
+  }
+
+  private updateMapSection(): void {
+    if (!this.mapSection || !this.viewConfig) {
+      return;
+    }
+    const scope = this.currentCode === this.NETWORK_SCOPE
+      ? this.viewConfig.defaultScope : this.currentCode || this.viewConfig.defaultScope;
+    this.mapSection.setInput('apiUrl', this.MAP_API_URL);
+    this.mapSection.setInput('mapId', this.viewConfig.scopes[scope]?.mapId || null);
+    this.mapSection.setInput('mapIds', [...new Set(
+      Object.values(this.viewConfig.scopes).map(item => item.mapId).filter((id): id is string => !!id)
+    )]);
+    this.mapSection.setInput('language', this.currentLang);
+    this.mapSection.setInput('mapUrl', this.mapUrl);
+    this.mapSection.changeDetectorRef.detectChanges();
+  }
+
   private apply(code: string) {
     const config = this.viewConfig;
     if (!code || !config || !this.currentView) {
@@ -223,6 +284,7 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (code === this.NETWORK_SCOPE) {
       this.updateScopeLinks(config.defaultScope);
+      this.updateMapSection();
       return;
     }
 
@@ -253,14 +315,10 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.applyMap(code);
     this.updateScopeLinks(code);
+    this.updateMapSection();
   }
 
   private applyMap(code: string) {
-    const frame = document.querySelector<HTMLIFrameElement>(this.MAP_FRAME_SELECTOR);
-    if (!frame) {
-      return;
-    }
-
     const scope = this.viewConfig?.scopes[code];
     if (!scope || !this.currentView) {
       return;
@@ -271,10 +329,7 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     } else {
       params.set('codeVuePrimo', this.currentView.replace('-', ':'));
     }
-    const url = `https://map.renouvaud.ch/?${params.toString().replace('%3A', ':')}`;
-    if (url && frame.getAttribute('src') !== url) {
-      frame.setAttribute('src', url);
-    }
+    this.mapUrl = `https://map.renouvaud.ch/?${params.toString().replace('%3A', ':')}`;
   }
 
   private readCurrentLangFromHost(): string {
@@ -379,12 +434,5 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
         : '';
     });
 
-    const libraries = Array.from(document.querySelectorAll<HTMLElement>('[data-rnv-lib]'));
-    const hasSpecificLibrary = libraries.some((el) => el.dataset['scope'] === code);
-    libraries.forEach((el) => {
-      el.style.display = hasSpecificLibrary
-        ? (el.dataset['scope'] === code ? '' : 'none')
-        : (el.dataset['scope'] === '__all__' ? '' : 'none');
-    });
   }
 }
