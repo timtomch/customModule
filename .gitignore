@@ -42,5 +42,5 @@ testem.log
 Thumbs.db
 
 # Asset images
-src/assets/images/images_source
+src/assets/images/homePageImages/*
 src/assets/js/elphome-config.json
