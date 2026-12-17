@@ -27,6 +27,7 @@ function isLibrary(value: unknown): value is Library {
 @Component({
   selector: 'rnv-map-section',
   standalone: true,
+  host: { class: 'rnv-section', 'aria-labelledby': 'bib-titre' },
   templateUrl: './map-section.component.html'
 })
 export class MapSectionComponent implements OnInit, OnChanges, OnDestroy {

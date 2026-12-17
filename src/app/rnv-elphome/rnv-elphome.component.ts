@@ -219,7 +219,7 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private observeMapPlaceholder(): void {
     this.ngZone.runOutsideAngular(() => {
       const mount = () => {
-        const placeholder = document.getElementById('rnv-section-carte-placeholder');
+        const placeholder = document.getElementById('rnv-section-carte');
         if (placeholder === this.mapPlaceholder) {
           return;
         }
