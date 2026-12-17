@@ -293,7 +293,7 @@ export class RnvELPHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       console.error(`Missing scope configuration for ${code}`);
       return;
     }
-    const imagePath = `/nde/custom/${this.currentView}/assets/images/homePageImages/`;
+    const imagePath = __webpack_public_path__ + `assets/images/homePageImages/`;
     const bg = this.getBgEl();
     if (bg) {
       const file = scope.image;
