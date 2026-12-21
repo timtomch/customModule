@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { unigeDbCategoriesConfig } from './unige-db-categories.config';
 
 @Component({
@@ -17,9 +17,14 @@ export class UnigeDBCategoriesComponent {
     console.log('Host component:', this.hostComponent);
     console.log('Categories from host component:', this.hostComponent.linkedCategories());
     console.log('Unige DB Categories Config:', unigeDbCategoriesConfig);
-
-    
-
+    console.log('Processed categories:', this.dbOverrideCategories);
   }
 
+  readonly dbOverrideCategories = Object.entries(unigeDbCategoriesConfig.refcode).map(([term, codes]) => ({
+    term,
+    subcategories: Object.entries(codes).map(([type, code]) => ({
+      term: `unige.databasesearch.${type}`,
+      code
+    }))
+  }));
 }
