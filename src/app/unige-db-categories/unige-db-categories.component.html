@@ -1,15 +1,15 @@
 <div class="unige-db-categories">
     <h3>{{'dbcategories.title' | translate}}</h3>
-    @if(dbOverrideCategories) {
+    @if(dbOverrideCategories().length > 0) {
         <ul>
-            @for(category of dbOverrideCategories; track category.term) {
+            @for(category of dbOverrideCategories(); track category.term) {
                 <li>
-                    {{category.term}}
+                    <a href="{{category.url}}">{{category.term}}</a>
                     @if(category.subcategories && category.subcategories.length > 0) {
                     <ul>
                         @for(subcategory of category.subcategories; track subcategory.code) {
                             <li>
-                                {{subcategory.term}}
+                                <a href="{{subcategory.url}}">{{subcategory.term}}</a>
                             </li>
                         }
                     </ul>
