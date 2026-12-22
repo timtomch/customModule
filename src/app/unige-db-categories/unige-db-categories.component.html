@@ -4,16 +4,17 @@
         <ul>
             @for(category of dbOverrideCategories(); track category.term) {
                 <li>
-                    <a href="{{category.url}}">{{category.term}}</a>
-                    @if(category.subcategories && category.subcategories.length > 0) {
-                    <ul>
-                        @for(subcategory of category.subcategories; track subcategory.code) {
+                    <details>
+                        <summary>{{category.term}}</summary>
+                        <ul>
+                           <li><a href="{{category.url}}">{{'unige.databasesearch.db' | translate}}</a></li>
+                           @for(subcategory of category.subcategories; track subcategory.code) {
                             <li>
                                 <a href="{{subcategory.url}}">{{subcategory.term}}</a>
                             </li>
-                        }
-                    </ul>
-                    }
+                            }
+                        </ul>
+                    </details>
                 </li>
             }
         </ul>

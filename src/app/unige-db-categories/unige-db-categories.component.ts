@@ -28,19 +28,21 @@ export class UnigeDBCategoriesComponent {
 
   constructor() {
     effect(() => {
-      console.log('[dbcategories] original categories:', this.dbOriginalCategories().length, 'override:', this.dbOverrideCategories().length, 'lang:', this.translate.currentLang);
+      console.log('[UnigeDBCategoriesComponent] Original categories:', this.dbOriginalCategories().length, 'override:', this.dbOverrideCategories().length, 'lang:', this.translate.currentLang);
     });
   }
 
   ngOnInit() {
-    console.log('Unige DB Categories Config:', unigeDbCategoriesConfig);
+    console.log('[UnigeDBCategoriesComponent] Init with config file:', unigeDbCategoriesConfig);
   }
 
   // Original categories first, then any configured terms missing from them, sorted by translated label
   readonly dbOverrideCategories = computed(() => {
     this.translationChange();
     const refcode: Record<string, Record<string, string>> = unigeDbCategoriesConfig.refcode;
-    const terms: string[] = this.dbOriginalCategories().map(category => category.name);
+    const terms: string[] = this.dbOriginalCategories()
+      .map(category => category.name)
+      .filter(name => !unigeDbCategoriesConfig.excludedCategories.includes(name));
     for (const term of Object.keys(refcode)) {
       if (!terms.includes(term)) {
         terms.push(term);
