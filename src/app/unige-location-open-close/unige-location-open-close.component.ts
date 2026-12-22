@@ -19,8 +19,7 @@ export class UnigeLocationOpenCloseComponent {
   private closedLocationsList: string[] | undefined;
 
   ngOnInit() {
-    console.log('=== UnigeLocationOpenCloseComponent Initialization ===');
-    console.log('Host component:', this.hostComponent);
+    console.log('[UnigeLocationOpenCloseComponent] Init');
 
     this.locationCode = this.hostComponent?.location?.subLocationCode;
     this.libraryCode = this.hostComponent?.location?.organization;
