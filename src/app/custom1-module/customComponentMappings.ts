@@ -8,5 +8,5 @@ export const selectorComponentMap = new Map<string, any>([
     ['nde-location-bottom', UnigeLocationOpenCloseComponent],
     ['nde-categories', UnigeDBCategoriesComponent],
     ['nde-language-selector-presenter-after', UnigeChangeLanguageOrderComponent],
-    ['nde-base-request-form-after', UnigeLocalPodDisableComponent]
+    ['nde-ngrs-offer-drawer-bottom', UnigeLocalPodDisableComponent]
 ]);

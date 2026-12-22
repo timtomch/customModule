@@ -61,9 +61,8 @@ export class UnigeLocalPodDisableComponent {
     });
   }
 
-  // Selector inspired by slsp-multivolume-request custom component (from central package)
   private disableRequestButton() {
-    const btn = this.document.querySelector<HTMLButtonElement>('nde-base-request-form button.submit-btn.mdc-button.mat-mdc-unelevated-button.mat-mdc-button-base');
+    const btn = this.document.querySelector<HTMLButtonElement>('nde-ngrs-offer > div > nde-ngrs-offer-drawer > div > button');
     if (btn && !btn.disabled) {
       btn.disabled = true;
     }
