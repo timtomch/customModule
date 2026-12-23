@@ -126,4 +126,4 @@ None.
 
 ## Changelog
 
-* 2026-12-23 [TG] First development version released.
+* 2026-12-23 [TG] Released component for internal testing.
