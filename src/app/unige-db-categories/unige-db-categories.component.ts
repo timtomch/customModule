@@ -6,6 +6,11 @@ import { unigeDbCategoriesConfig } from './unige-db-categories.config';
 
 declare const __BOOTSTRAP_CFG__: { vid: string };
 
+interface OriginalCategory {
+  name: string;
+  children?: OriginalCategory[];
+}
+
 @Component({
   selector: 'custom-unige-dbcategories',
   standalone: true,
@@ -28,7 +33,7 @@ export class UnigeDBCategoriesComponent {
   }
 
   // Re-evaluates once the host component is set and whenever its linkedCategories signal changes
-  readonly dbOriginalCategories = computed<any[]>(() => this.host()?.linkedCategories?.() ?? []);
+  readonly dbOriginalCategories = computed<OriginalCategory[]>(() => this.host()?.linkedCategories?.() ?? []);
 
   // Use translate service directly instead of relying on pipes in the template, 
   // since those fail when the language changes.
@@ -72,26 +77,36 @@ export class UnigeDBCategoriesComponent {
     baseurl_add += '&query=lds48,contains,';
     baseurl_native += '&databases=category,';
     const refcode: Record<string, Record<string, string>> = unigeDbCategoriesConfig.refcode;
-    const terms: string[] = this.dbOriginalCategories()
-      .map(category => category.name)
-      .filter(name => !unigeDbCategoriesConfig.excludedCategories.includes(name));
+    const categories = this.dbOriginalCategories()
+      .filter(category => !unigeDbCategoriesConfig.excludedCategories.includes(category.name));
+    const categoriesByName = new Map(categories.map(category => [category.name, category]));
+    const childNames = new Set(categories.flatMap(category => (category.children ?? []).map(child => child.name)));
+    const terms = categories.map(category => category.name).filter(name => !childNames.has(name));
     for (const term of Object.keys(refcode)) {
-      if (!terms.includes(term)) {
+      if (!terms.includes(term) && !childNames.has(term)) {
         terms.push(term);
       }
     }
 
-    return terms
-      .map(term => ({
-        key: term,
-        term: this.translate.instant('dbcategories.' + term.replaceAll(' ', '_')),
-        url: baseurl_native + term,
-        subcategories: Object.entries(refcode[term] ?? {}).map(([type, code]) => ({
-          term: this.translate.instant(`unige.databasesearch.${type}`),
-          url: baseurl_add + code,
-          code
-        }))
+    const createCategory = (term: string) => ({
+      key: term,
+      term: this.translate.instant('dbcategories.' + term.replaceAll(' ', '_')),
+      url: baseurl_native + term,
+      subcategories: Object.entries(refcode[term] ?? {}).map(([type, code]) => ({
+        term: this.translate.instant(`unige.databasesearch.${type}`),
+        url: baseurl_add + code,
+        code
       }))
-      .sort((a, b) => a.term.localeCompare(b.term, this.translate.currentLang || 'fr', { sensitivity: 'base' }));
+    });
+    const compareCategories = (a: { term: string }, b: { term: string }) =>
+      a.term.localeCompare(b.term, this.translate.currentLang || 'fr', { sensitivity: 'base' });
+
+    return terms.map(term => ({
+      ...createCategory(term),
+      children: (categoriesByName.get(term)?.children ?? [])
+        .filter(child => !unigeDbCategoriesConfig.excludedCategories.includes(child.name))
+        .map(child => createCategory(child.name))
+        .sort(compareCategories)
+    })).sort(compareCategories);
   });
 }

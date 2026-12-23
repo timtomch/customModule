@@ -13,6 +13,19 @@
                                 <a href="{{subcategory.url}}">{{subcategory.term}}</a>
                             </li>
                             }
+                           @for(child of category.children; track child.key) {
+                            <li>
+                                <details>
+                                    <summary>{{child.term}}</summary>
+                                    <ul>
+                                        <li><a href="{{child.url}}">{{labels().databases}}</a></li>
+                                        @for(subcategory of child.subcategories; track subcategory.code) {
+                                        <li><a href="{{subcategory.url}}">{{subcategory.term}}</a></li>
+                                        }
+                                    </ul>
+                                </details>
+                            </li>
+                           }
                         </ul>
                     </details>
                 </li>

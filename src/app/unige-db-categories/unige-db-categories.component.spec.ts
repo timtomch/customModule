@@ -23,11 +23,17 @@ describe('UnigeDBCategoriesComponent', () => {
   let component: UnigeDBCategoriesComponent;
   let fixture: ComponentFixture<UnigeDBCategoriesComponent>;
   let translate: TranslateService;
-  const linkedCategories = signal<{ name: string }[]>([]);
+  let originalBootstrapConfig: PropertyDescriptor | undefined;
+  const linkedCategories = signal<{ name: string; children?: { name: string }[] }[]>([]);
 
   beforeEach(async () => {
     rejectPipeCreation = false;
     linkedCategories.set([]);
+    originalBootstrapConfig = Object.getOwnPropertyDescriptor(window, '__BOOTSTRAP_CFG__');
+    Object.defineProperty(window, '__BOOTSTRAP_CFG__', {
+      configurable: true,
+      value: { vid: 'TEST:VIEW' }
+    });
     await TestBed.configureTestingModule({
       imports: [UnigeDBCategoriesComponent, TranslateModule.forRoot()]
     })
@@ -38,14 +44,28 @@ describe('UnigeDBCategoriesComponent', () => {
 
     translate = TestBed.inject(TranslateService);
     translate.setTranslation('fr', {
-      dbcategories: { title: 'Catégories', Français: 'Français', Médecine: 'Médecine' },
+      dbcategories: {
+        title: 'Catégories',
+        Français: 'Français',
+        Médecine: 'Médecine',
+        Sciences_économiques: 'Sciences économiques',
+        Finance: 'Finance'
+      },
       unige: { databasesearch: { db: 'Bases de données', dic: 'Dictionnaires', enc: 'Encyclopédies', ore: 'Ouvrages' } }
     });
     translate.use('fr');
     fixture = TestBed.createComponent(UnigeDBCategoriesComponent);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('hostComponent', { linkedCategories });
+    fixture.componentRef.setInput('hostComponent', { linkedCategories, selectedSort: () => 'title' });
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    if (originalBootstrapConfig) {
+      Object.defineProperty(window, '__BOOTSTRAP_CFG__', originalBootstrapConfig);
+    } else {
+      Reflect.deleteProperty(window, '__BOOTSTRAP_CFG__');
+    }
   });
 
   it('builds and renders the configured subcategories', () => {
@@ -97,5 +117,45 @@ describe('UnigeDBCategoriesComponent', () => {
     expect(fixture.nativeElement.querySelector('h3').textContent.trim()).toBe('Nouvelles catégories');
     expect(component.dbOverrideCategories().find(category => category.key === 'Français')?.term).toBe('Langue française');
     expect(fixture.nativeElement.querySelector('details a').textContent.trim()).toBe('Nouvelles bases');
+  });
+
+  it('nests host children with database and reference-work links instead of duplicating them at the top level', () => {
+    linkedCategories.set([{
+      name: 'Sciences économiques',
+      children: [{ name: 'Finance' }, { name: 'Unconfigured child' }]
+    }]);
+    fixture.detectChanges();
+
+    const categories = component.dbOverrideCategories();
+    const parent = categories.find(category => category.key === 'Sciences économiques');
+    const finance = parent?.children.find(child => child.key === 'Finance');
+    expect(categories.some(category => category.key === 'Finance')).toBeFalse();
+    expect(finance?.url).toContain('&lang=fr&vid=TEST:VIEW&sortby=title&databases=category,Finance');
+    expect(finance?.subcategories.map(subcategory => subcategory.code)).toEqual(['DIC_FIN', 'ENC_FIN', 'ORE_FIN']);
+    expect(parent?.children.find(child => child.key === 'Unconfigured child')?.subcategories).toEqual([]);
+
+    const parentSummary = Array.from(fixture.nativeElement.querySelectorAll('summary') as NodeListOf<HTMLElement>)
+      .find(element => element.textContent?.trim() === 'Sciences économiques');
+    const childSummary = Array.from(parentSummary?.parentElement?.querySelectorAll('summary') ?? [])
+      .find(element => element.textContent?.trim() === 'Finance');
+    const childLinks = childSummary?.parentElement?.querySelectorAll('a');
+    expect(childLinks?.length).toBe(4);
+    expect(childLinks?.[0].getAttribute('href')).toContain('databases=category,Finance');
+    expect(childLinks?.[1].getAttribute('href')).toContain('query=lds48,contains,DIC_FIN');
+  });
+
+  it('updates and sorts child labels when the language changes', () => {
+    linkedCategories.set([{
+      name: 'Sciences économiques',
+      children: [{ name: 'Finance' }, { name: 'Management' }]
+    }]);
+    translate.setTranslation('en', {
+      dbcategories: { Finance: 'Z finance', Management: 'A management' }
+    });
+    translate.use('en');
+    fixture.detectChanges();
+
+    const children = component.dbOverrideCategories().find(category => category.key === 'Sciences économiques')?.children;
+    expect(children?.map(child => child.term)).toEqual(['A management', 'Z finance']);
   });
 });
