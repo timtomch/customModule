@@ -32,6 +32,9 @@ export const selectorComponentMap = new Map<string, any>([
 ]);
 ```
 
+The view code then needs to be compiled using `npm run build` before deployment. 
+Refer to the [ExLibris customModule documentation](https://github.com/ExLibrisGroup/customModule) for details.
+
 ### Dependencies
 
 This component requires the following labels to be defined in order to properly display text in the correct language.
