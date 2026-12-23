@@ -1,30 +1,62 @@
 export const unigeDbCategoriesConfig = {
+    // Base URLs for rewritten search queries
+    baseurl_native : 'dbsearch?query=&tab=jsearch_slot&search_scope=jsearch_scope&offset=0&sortby=title&lang=fr&vid=41SLSP_UGE:VU3_NDE&databases=category,',
+    baseurl_add : 'search?tab=LibraryCatalog&search_scope=MyInstitution&mode=advanced&lang=fr&vid=41SLSP_UGE:VU3_NDE&query=lds48,contains,',
+    // Host categories that must not be displayed
+    excludedCategories: ['Liste AZ'],
     // List of subject codes present in 960$$a for online encyclopedias (enc) and reference works (ore).
-        // Codes are associated with a term in the databases subject domains. Only codes explicitely defined
-        // here will be displayed.
-        baseurl_native : 'dbsearch?query=&tab=jsearch_slot&search_scope=jsearch_scope&offset=0&sortby=title&lang=fr&vid=41SLSP_UGE:VU3_NDE&databases=category,',
-        baseurl_add : 'search?tab=LibraryCatalog&search_scope=MyInstitution&mode=advanced&lang=fr&vid=41SLSP_UGE:VU3_NDE&query=lds48,contains,',
-        // Host categories that must not be displayed
-        excludedCategories: ['Liste AZ'],
-        refcode: {
-            'Anthropologie': {
-                enc: 'ENC_ANT'
-            },
-            'Biologie': {
-                enc: 'ENC_BIO'
-            },
-            'Français': {
-                enc: 'ENC_FRA',
-                ore: 'ORE_FRA'
-            },
-            'Médecine et santé': {
-                ore: 'ORE_MED'
-            },
-            'Sciences économiques': {
-                enc: 'ENC_ECO'
-            },
-            'Sciences sociales': {
-                enc: 'ENC_SOC'
-            }
-        }
+    // Codes are associated with a term in the databases subject domains. Only codes explicitely defined
+    // here will be displayed.
+    refcode: {
+        'Allemand': {dic: 'DIC_ALL', enc: 'ENC_ALL'},
+        'Anglais': {dic: 'DIC_ANG', enc: 'ENC_ANG', ore: 'ORE_ANG'},
+        'Anthropologie': {enc: 'ENC_ANT'},
+        'Arabe': {},
+        'Astronomie': {},
+        'Biochimie': {},
+        'Biologie': {dic: 'DIC_BIO', enc: 'ENC_BIO'},
+        'Chimie': {},
+        'Chinois': {dic: 'DIC_CHN', enc: 'ENC_CHN', ore: 'ORE_CHN'},
+        'Coréen': {dic: 'DIC_COR', enc: 'ENC_COR', ore: 'ORE_COR'},
+        'Droit': {dic: 'DIC_DRO', enc: 'ENC_DRO'},
+        'Espagnol': {},
+        'Français': {dic: 'DIC_FRA', enc: 'ENC_FRA', ore: 'ORE_FRA'},
+        'Français Langue Étrangère': {dic: 'DIC_FRL', enc: 'ENC_FRL'},
+        'Gérontologie': {},
+        'Grec moderne': {dic: 'DIC_GMD', enc: 'ENC_GMD', ore: 'ORE_GMD'},
+        'Histoire': {dic: 'DIC_HIS', enc: 'ENC_HIS', ore: 'ORE_HIS'},
+        'Histoire de l\'Art': {dic: 'DIC_HIA', enc: 'ENC_HIA'},
+        'Humanités (médecine)': {dic: 'DIC_HUM', enc: 'ENC_HUM', ore: 'ORE_HUM'},
+        'Informatique': {dic: 'DIC_INF', enc: 'ENC_INF'},
+        'Italien': {dic: 'DIC_ITA', enc: 'ENC_ITA', ore: 'ORE_ITA'},
+        'Japonais': {dic: 'DIC_JAP', enc: 'ENC_JAP', ore: 'ORE_JAP'},
+        'Linguistique': {},
+        'Mathématiques': {},
+        'Médecine': {dic: 'DIC_MED', enc: 'ENC_MED', ore: 'ORE_MED'},
+        'Musicologie': {},
+        'Patients': {},
+        'Philosophie': {},
+        'Physique': {enc: 'ENC_PHY'},
+        'Psychologie': {enc: 'ENC_PSY'},
+        'Relations internationales': {},
+        'Russe': {},
+        'Sciences de la Terre et environnement': {dic: 'DIC_SCT', enc: 'ENC_SCT'},
+        'Sciences de l\'Antiquité': {dic: 'DIC_SCA', enc: 'ENC_SCA'},
+        'Sciences de l\'éducation': {dic: 'DIC_SCE', enc: 'ENC_SCE', ore: 'ORE_SCE'},
+        'Sciences des sexualités': {dic: 'DIC_SDS', enc: 'ENC_SDS', ore: 'ORE_SDS'},
+        'Sciences économiques': {dic: 'DIC_ECO', enc: 'ENC_ECO', ore: 'ORE_ECO'},
+            'Finance': {dic: 'DIC_FIN', enc: 'ENC_FIN', ore: 'ORE_FIN'},
+            'Histoire économique': {dic: 'DIC_HEC', enc: 'ENC_HEC', ore: 'ORE_HEC'},
+            'Management': {dic: 'DIC_MAN', enc: 'ENC_MAN', ore: 'ORE_MAN'},
+            'Statistique': {dic: 'DIC_STA', enc: 'ENC_STA', ore: 'ORE_STA'},
+        'Sciences pharmaceutiques': {},
+        'Sciences sociales': {dic: 'DIC_SOC', enc: 'ENC_SOC', ore: 'ORE_SOC'},
+            'Communication et médias': {},
+            'Démographie': {},
+            'Etudes genre': {dic: 'DIC_EGE', enc: 'ENC_EGE', ore: 'ORE_EGE'},
+            'Géographie': {dic: 'DIC_GEO', enc: 'ENC_GEO', ore: 'ORE_GEO'},
+            'Sociologie': {dic: 'DIC_SGE', enc: 'ENC_SGE', ore: 'ORE_SGE'},
+            'Théologie': {},
+        'Traduction et interprétation': {dic: 'DIC_TRA', enc: 'ENC_TRA', ore: 'ORE_TRA'}
+    }
 }

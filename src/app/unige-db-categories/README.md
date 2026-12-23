@@ -52,17 +52,27 @@ are used in the databases list.
 For each category key, you can specify a code for encyclopedias (`enc`), dictionaries (`dic`) and/or other reference works (`ore`). 
 Only codes explicitely defined here will be displayed.
 
+If certain categories have to be omitted from the rebuilt menu, they can be specified in the 
+`excludedCategories` array. Notably, this is useful since the full A to Z list is somehow
+present twice in the original menu.
+
 The following sample config corresponds to the entries displayed in the screenshot above.
 
 ```JavaScript
 export const unigeDbCategoriesConfig = {
-        baseurl_native : 'dbsearch?query=&tab=jsearch_slot&search_scope=jsearch_scope&offset=0&sortby=title&lang=fr&vid=41SLSP_UGE:VU3_NDE&databases=category,',
-        baseurl_add : 'search?tab=LibraryCatalog&search_scope=MyInstitution&mode=advanced&lang=fr&vid=41SLSP_UGE:VU3_NDE&query=lds48,contains,',
-        refcode: {
-            'Anthropologie': {
-                enc: 'ENC_ANT'
-            }
+    // Base URLs for rewritten search queries
+    baseurl_native : 'dbsearch?query=&tab=jsearch_slot&search_scope=jsearch_scope&offset=0&sortby=title&lang=fr&vid=41SLSP_UGE:VU3_NDE&databases=category,',
+    baseurl_add : 'search?tab=LibraryCatalog&search_scope=MyInstitution&mode=advanced&lang=fr&vid=41SLSP_UGE:VU3_NDE&query=lds48,contains,',
+    // Host categories that must not be displayed
+    excludedCategories: ['Liste AZ'],
+    // List of subject codes present in 960$$a for online encyclopedias (enc) and reference works (ore).
+    // Codes are associated with a term in the databases subject domains. Only codes explicitely defined
+    // here will be displayed.
+    refcode: {
+        'Anthropologie': {
+            enc: 'ENC_ANT'
         }
+    }
 }
 ```
 
