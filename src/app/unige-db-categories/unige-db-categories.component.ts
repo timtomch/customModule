@@ -14,6 +14,8 @@ import { unigeDbCategoriesConfig } from './unige-db-categories.config';
 export class UnigeDBCategoriesComponent {
   private readonly host = signal<any>(undefined);
   private readonly translate = inject(TranslateService);
+  private currentVid = '';
+  private currentSort = '';
 
   // Emits whenever the language or its translations change, so computed values using instant() re-run
   private readonly translationChange = toSignal(
@@ -34,11 +36,27 @@ export class UnigeDBCategoriesComponent {
 
   ngOnInit() {
     console.log('[UnigeDBCategoriesComponent] Init with config file:', unigeDbCategoriesConfig);
+    console.log('Host component:', this.host());
   }
 
   // Original categories first, then any configured terms missing from them, sorted by translated label
   readonly dbOverrideCategories = computed(() => {
     this.translationChange();
+    let baseurl_native = unigeDbCategoriesConfig.baseurl_native;
+    let baseurl_add = unigeDbCategoriesConfig.baseurl_add;
+    if (this.translate.currentLang) {
+      baseurl_native += '&lang=' + this.translate.currentLang;
+      baseurl_add += '&lang=' + this.translate.currentLang;
+    }
+    if (this.currentVid) {
+      baseurl_native += '&vid=' + this.currentVid;
+      baseurl_add += '&vid=' + this.currentVid;
+    }
+    if (this.currentSort) {
+      baseurl_native += '&sortby=' + this.currentSort;
+    }
+    baseurl_add += '&query=lds48,contains,';
+    baseurl_native += '&databases=category,';
     const refcode: Record<string, Record<string, string>> = unigeDbCategoriesConfig.refcode;
     const terms: string[] = this.dbOriginalCategories()
       .map(category => category.name)
@@ -52,10 +70,10 @@ export class UnigeDBCategoriesComponent {
     return terms
       .map(term => ({
         term: this.translate.instant('dbcategories.' + term.replaceAll(' ', '_')),
-        url: unigeDbCategoriesConfig.baseurl_native + term,
+        url: baseurl_native + term,
         subcategories: Object.entries(refcode[term] ?? {}).map(([type, code]) => ({
           term: this.translate.instant(`unige.databasesearch.${type}`),
-          url: unigeDbCategoriesConfig.baseurl_add + code,
+          url: baseurl_add + code,
           code
         }))
       }))
