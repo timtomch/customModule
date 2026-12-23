@@ -1,13 +1,13 @@
 <div class="unige-db-categories">
-    <h3>{{'dbcategories.title' | translate}}</h3>
+    <h3>{{labels().title}}</h3>
     @if(dbOverrideCategories().length > 0) {
         <ul>
-            @for(category of dbOverrideCategories(); track category.term) {
+            @for(category of dbOverrideCategories(); track category.key) {
                 <li>
                     <details>
                         <summary>{{category.term}}</summary>
                         <ul>
-                           <li><a href="{{category.url}}">{{'unige.databasesearch.db' | translate}}</a></li>
+                           <li><a href="{{category.url}}">{{labels().databases}}</a></li>
                            @for(subcategory of category.subcategories; track subcategory.code) {
                             <li>
                                 <a href="{{subcategory.url}}">{{subcategory.term}}</a>

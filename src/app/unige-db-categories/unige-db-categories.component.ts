@@ -1,13 +1,13 @@
 import { Component, Input, computed, effect, signal, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 import { merge } from 'rxjs';
 import { unigeDbCategoriesConfig } from './unige-db-categories.config';
 
 @Component({
   selector: 'custom-unige-dbcategories',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [],
   templateUrl: './unige-db-categories.component.html',
   styleUrls: ['./unige-db-categories.component.scss']
 })
@@ -27,6 +27,16 @@ export class UnigeDBCategoriesComponent {
 
   // Re-evaluates once the host component is set and whenever its linkedCategories signal changes
   readonly dbOriginalCategories = computed<any[]>(() => this.host()?.linkedCategories?.() ?? []);
+
+  // Use translate service directly instead of relying on pipes in the template, 
+  // since those fail when the language changes.
+  readonly labels = computed(() => {
+    this.translationChange();
+    return {
+      title: this.translate.instant('dbcategories.title'),
+      databases: this.translate.instant('unige.databasesearch.db')
+    };
+  });
 
   constructor() {
     effect(() => {
@@ -69,6 +79,7 @@ export class UnigeDBCategoriesComponent {
 
     return terms
       .map(term => ({
+        key: term,
         term: this.translate.instant('dbcategories.' + term.replaceAll(' ', '_')),
         url: baseurl_native + term,
         subcategories: Object.entries(refcode[term] ?? {}).map(([type, code]) => ({
