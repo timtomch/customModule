@@ -4,6 +4,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { merge } from 'rxjs';
 import { unigeDbCategoriesConfig } from './unige-db-categories.config';
 
+declare const __BOOTSTRAP_CFG__: { vid: string };
+
 @Component({
   selector: 'custom-unige-dbcategories',
   standalone: true,
@@ -14,7 +16,7 @@ import { unigeDbCategoriesConfig } from './unige-db-categories.config';
 export class UnigeDBCategoriesComponent {
   private readonly host = signal<any>(undefined);
   private readonly translate = inject(TranslateService);
-  private currentVid = '';
+  private readonly currentVid = __BOOTSTRAP_CFG__.vid;
   private currentSort = '';
 
   // Emits whenever the language or its translations change, so computed values using instant() re-run
@@ -41,12 +43,14 @@ export class UnigeDBCategoriesComponent {
   constructor() {
     effect(() => {
       console.log('[UnigeDBCategoriesComponent] Original categories:', this.dbOriginalCategories().length, 'override:', this.dbOverrideCategories().length, 'lang:', this.translate.currentLang);
+      console.log(this.dbOriginalCategories());
     });
   }
 
   ngOnInit() {
     console.log('[UnigeDBCategoriesComponent] Init with config file:', unigeDbCategoriesConfig);
-    console.log('Host component:', this.host());
+    //console.log('Host component:', this.host());
+    this.currentSort = this.host()?.selectedSort();
   }
 
   // Original categories first, then any configured terms missing from them, sorted by translated label
