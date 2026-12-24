@@ -130,7 +130,11 @@ describe('UnigeDBCategoriesComponent', () => {
     const parent = categories.find(category => category.key === 'Sciences économiques');
     const finance = parent?.children.find(child => child.key === 'Finance');
     expect(categories.some(category => category.key === 'Finance')).toBeFalse();
-    expect(finance?.url).toContain('&lang=fr&vid=TEST:VIEW&sortby=title&databases=category,Finance');
+    expect(finance?.url).toContain('&lang=fr&vid=TEST:VIEW&sortby=title&databases=category,');
+    expect(new URL(finance!.url, document.baseURI).searchParams.get('databases'))
+      .toBe('category,Sciences économiques─Finance');
+    expect(new URL(parent!.url, document.baseURI).searchParams.get('databases'))
+      .toBe('category,Sciences économiques');
     expect(finance?.subcategories.map(subcategory => subcategory.code)).toEqual(['DIC_FIN', 'ENC_FIN', 'ORE_FIN']);
     expect(parent?.children.find(child => child.key === 'Unconfigured child')?.subcategories).toEqual([]);
 
@@ -140,8 +144,22 @@ describe('UnigeDBCategoriesComponent', () => {
       .find(element => element.textContent?.trim() === 'Finance');
     const childLinks = childSummary?.parentElement?.querySelectorAll('a');
     expect(childLinks?.length).toBe(4);
-    expect(childLinks?.[0].getAttribute('href')).toContain('databases=category,Finance');
+    expect(new URL(childLinks![0].getAttribute('href')!, document.baseURI).searchParams.get('databases'))
+      .toBe('category,Sciences économiques─Finance');
     expect(childLinks?.[1].getAttribute('href')).toContain('query=lds48,contains,DIC_FIN');
+  });
+
+  it('encodes special characters in child category queries', () => {
+    linkedCategories.set([{
+      name: 'Arts & culture',
+      children: [{ name: 'History & heritage' }]
+    }]);
+    fixture.detectChanges();
+
+    const child = component.dbOverrideCategories()
+      .find(category => category.key === 'Arts & culture')?.children[0];
+    expect(new URL(child!.url, document.baseURI).searchParams.get('databases'))
+      .toBe('category,Arts & culture─History & heritage');
   });
 
   it('updates and sorts child labels when the language changes', () => {

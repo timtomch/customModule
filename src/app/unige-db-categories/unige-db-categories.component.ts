@@ -88,10 +88,10 @@ export class UnigeDBCategoriesComponent {
       }
     }
 
-    const createCategory = (term: string) => ({
+    const createCategory = (term: string, parent?: string) => ({
       key: term,
       term: this.translate.instant('dbcategories.' + term.replaceAll(' ', '_')),
-      url: baseurl_native + term,
+      url: baseurl_native + (parent === undefined ? term : encodeURIComponent(`${parent}─${term}`)),
       subcategories: Object.entries(refcode[term] ?? {}).map(([type, code]) => ({
         term: this.translate.instant(`unige.databasesearch.${type}`),
         url: baseurl_add + code,
@@ -105,7 +105,7 @@ export class UnigeDBCategoriesComponent {
       ...createCategory(term),
       children: (categoriesByName.get(term)?.children ?? [])
         .filter(child => !unigeDbCategoriesConfig.excludedCategories.includes(child.name))
-        .map(child => createCategory(child.name))
+        .map(child => createCategory(child.name, term))
         .sort(compareCategories)
     })).sort(compareCategories);
   });
